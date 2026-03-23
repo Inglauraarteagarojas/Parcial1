@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Java Animal — Meta Quest 3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a140a;--card:#0f1e0f;--card2:#142014;--border:#1a3a1a;
+  --text:#e8f5e8;--muted:#4a8a4a;
+  --green:#22c55e;--red:#ef4444;--blue:#34d399;--amber:#f59e0b;
+  --lime:#84cc16;--teal:#14b8a6;--brown:#c8845a;
+  --vbh:70px;--vfont:1.08rem;--vr:14px;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+body{display:flex;flex-direction:column;}
+.hdr{background:#060e06;border-bottom:1px solid var(--border);padding:.6rem 1.4rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-title{font-size:.92rem;font-weight:700;letter-spacing:.04em;color:#86efac;}
+.hdr-title span{color:#bbf7d0;margin-left:6px;font-size:.78rem;}
+.hdr-r{display:flex;align-items:center;gap:9px;}
+.badge{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#86efac;font-size:.65rem;font-weight:800;padding:3px 11px;border-radius:99px;letter-spacing:.05em;}
+#xr-btn{background:var(--green);color:#fff;border:none;border-radius:9px;padding:7px 16px;font-size:.82rem;font-weight:800;cursor:pointer;display:none;}
+.layout{display:grid;grid-template-columns:1fr 300px;flex:1;overflow:hidden;}
+.ecol{overflow-y:auto;padding:1.1rem 1.5rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.prog-row{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:.35rem;}
+.prog-bg{background:var(--card2);border-radius:99px;height:5px;margin-bottom:1rem;}
+.prog-fill{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .4s;}
+.tag{display:inline-flex;align-items:center;font-size:.65rem;font-weight:800;padding:3px 11px;border-radius:99px;margin-bottom:.55rem;text-transform:uppercase;letter-spacing:.04em;}
+.tj{background:rgba(34,197,94,.15);color:#86efac;}
+.th2{background:rgba(20,184,166,.15);color:#5eead4;}
+.tm{background:rgba(132,204,22,.15);color:#bef264;}
+.tc{background:rgba(245,158,11,.15);color:#fcd34d;}
+.to{background:rgba(239,68,68,.15);color:#fca5a5;}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:var(--vr);padding:1rem 1.2rem;margin-bottom:.85rem;}
+.qnum{font-size:.7rem;color:var(--muted);margin-bottom:.2rem;}
+.qtxt{font-size:var(--vfont);font-weight:500;line-height:1.58;margin-bottom:.85rem;}
+pre{font-family:'Cascadia Code','Fira Code',monospace;font-size:.75rem;background:#040d04;border:1px solid var(--border);border-radius:9px;padding:.7rem .9rem;overflow-x:auto;line-height:1.6;margin-bottom:.85rem;color:#86efac;white-space:pre;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.obtn{background:var(--card2);border:2px solid var(--border);border-radius:var(--vr);min-height:var(--vbh);padding:0 1.1rem;text-align:left;cursor:pointer;font-size:var(--vfont);color:var(--text);transition:border-color .15s,background .15s;width:100%;line-height:1.45;display:flex;align-items:center;gap:12px;}
+.ol{width:36px;height:36px;border-radius:50%;background:rgba(34,197,94,.12);border:2px solid rgba(34,197,94,.3);color:var(--green);font-size:.95rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.obtn:hover:not(:disabled),.obtn.vr-focus,.obtn:focus{border-color:var(--green);background:rgba(34,197,94,.08);outline:none;}
+.obtn.vr-focus .ol,.obtn:focus .ol{background:var(--green);color:#fff;border-color:var(--green);}
+.obtn.correct{background:rgba(34,197,94,.1);border-color:var(--green);}
+.obtn.correct .ol{background:var(--green);color:#fff;border-color:var(--green);}
+.obtn.wrong{background:rgba(239,68,68,.1);border-color:var(--red);}
+.obtn.wrong .ol{background:var(--red);color:#fff;border-color:var(--red);}
+.obtn:disabled{cursor:default;}
+.expl{display:none;margin-top:.65rem;padding:.7rem .9rem;background:rgba(34,197,94,.07);border-left:4px solid var(--green);border-radius:0 8px 8px 0;font-size:.85rem;color:#86efac;line-height:1.55;}
+.expl.show{display:block;}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;gap:10px;flex-wrap:wrap;}
+.nbtn{background:var(--card2);border:2px solid var(--border);border-radius:var(--vr);min-height:56px;padding:0 1.2rem;font-size:.95rem;cursor:pointer;color:var(--text);font-weight:600;display:flex;align-items:center;gap:8px;transition:all .15s;}
+.nbtn:hover,.nbtn.vr-focus,.nbtn:focus{border-color:var(--green);outline:none;}
+.nbtn.pri{background:var(--green);border-color:#15803d;color:#fff;font-weight:800;}
+.nbtn.pri:hover{background:#4ade80;color:#040d04;}
+.nbtn:disabled{opacity:.25;cursor:default;}
+.hints{display:flex;gap:7px;flex-wrap:wrap;margin-top:.8rem;}
+.hc{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.18);border-radius:7px;padding:4px 9px;font-size:.67rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.hk{background:rgba(34,197,94,.2);color:var(--green);border-radius:4px;padding:1px 6px;font-weight:800;font-size:.64rem;}
+.fnum{font-size:3rem;font-weight:700;text-align:center;background:linear-gradient(135deg,var(--green),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.fsub{font-size:.85rem;color:var(--muted);text-align:center;margin:.35rem 0 .7rem;}
+.fbadge{display:inline-block;padding:.38rem 1.1rem;border-radius:99px;font-size:.82rem;font-weight:800;}
+.fa{background:rgba(34,197,94,.15);color:#86efac;border:1px solid var(--green);}
+.fb{background:rgba(20,184,166,.15);color:#5eead4;border:1px solid var(--teal);}
+.fc{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid var(--amber);}
+.fd{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid var(--red);}
+.ri{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:.6rem .95rem;margin-bottom:.4rem;font-size:.82rem;display:flex;gap:9px;align-items:flex-start;}
+.ric{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;flex-shrink:0;margin-top:2px;}
+.rok{background:var(--green);color:#fff;}.rno{background:var(--red);color:#fff;}.rsk{background:var(--muted);color:#fff;}
+.rcol{background:#040d04;border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative;}
+.scene-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:240px;}
+.forest-bg{position:absolute;inset:0;pointer-events:none;}
+.hud{position:absolute;inset:8px;border:1px solid rgba(34,197,94,.12);border-radius:10px;pointer-events:none;z-index:2;}
+.hud::before,.hud::after{content:'';position:absolute;width:16px;height:16px;border-color:var(--green);border-style:solid;opacity:.35;}
+.hud::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}
+.hud::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}
+.hud-lb{position:absolute;bottom:10px;left:12px;font-size:.58rem;color:rgba(34,197,94,.4);letter-spacing:.1em;font-family:monospace;}
+.hud-sc{position:absolute;top:10px;right:12px;font-size:.62rem;color:rgba(34,197,94,.4);font-family:monospace;}
+.stage{perspective:500px;perspective-origin:50% 40%;}
+.animal-root{transform-style:preserve-3d;animation:rotA 7s linear infinite;position:relative;width:120px;height:160px;}
+@keyframes rotA{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+.ap{position:absolute;transform-style:preserve-3d;transition:opacity .65s,transform .8s cubic-bezier(.34,1.56,.64,1);}
+.ap.hidden{opacity:0;transform:translateY(-20px) scale(.6);}
+.ap.visible{opacity:1;transform:none;}
+.body-box{width:70px;height:50px;position:absolute;left:25px;top:60px;transform-style:preserve-3d;}
+.face{position:absolute;width:70px;height:50px;border-radius:6px;}
+.bf{background:#c8845a;transform:translateZ(20px);}
+.bb{background:#a0663a;transform:translateZ(-20px) rotateY(180deg);}
+.bl{background:#b0743a;width:40px;height:50px;left:0;transform:rotateY(-90deg) translateZ(0px);}
+.br{background:#b0743a;width:40px;height:50px;right:0;transform:rotateY(90deg) translateZ(0px);}
+.bt{background:#d8956a;width:70px;height:40px;top:0;transform:rotateX(90deg) translateZ(0px);}
+.bbo{background:#886040;width:70px;height:40px;bottom:0;transform:rotateX(-90deg) translateZ(0px);}
+.head-box{width:54px;height:46px;position:absolute;left:33px;top:14px;transform-style:preserve-3d;}
+.hf{background:#d8956a;transform:translateZ(22px);border-radius:8px;width:54px;height:46px;}
+.hbk{background:#b0733a;transform:translateZ(-22px) rotateY(180deg);border-radius:8px;width:54px;height:46px;}
+.hl{background:#c0844a;width:44px;height:46px;left:0;transform:rotateY(-90deg) translateZ(0px);}
+.hr{background:#c0844a;width:44px;height:46px;right:0;transform:rotateY(90deg) translateZ(0px);}
+.ht{background:#e0a67a;width:54px;height:44px;top:0;transform:rotateX(90deg) translateZ(0px);}
+.hbo{background:#a07040;width:54px;height:44px;bottom:0;transform:rotateX(-90deg) translateZ(0px);}
+.snout{width:28px;height:18px;position:absolute;left:46px;top:34px;transform-style:preserve-3d;}
+.sf{background:#e8b080;transform:translateZ(10px);border-radius:4px;width:28px;height:18px;}
+.sl{background:#d09060;width:20px;height:18px;left:0;transform:rotateY(-90deg) translateZ(0px);}
+.sr{background:#d09060;width:20px;height:18px;right:0;transform:rotateY(90deg) translateZ(0px);}
+.st{background:#eebc8a;width:28px;height:20px;top:0;transform:rotateX(90deg) translateZ(0px);}
+.nose-d{width:10px;height:7px;background:#553322;border-radius:50%;position:absolute;left:9px;top:6px;transform:translateZ(11px);}
+.eye{width:10px;height:10px;border-radius:50%;background:#222;border:2px solid #fff;position:absolute;transform:translateZ(23px);}
+.eye-l{left:7px;top:8px;}.eye-r{right:7px;top:8px;}
+.pupil{width:5px;height:5px;border-radius:50%;background:#111;position:absolute;top:2px;left:2px;}
+.ear{width:18px;height:22px;position:absolute;top:-16px;}
+.ear-in{position:absolute;inset:3px 4px;background:#e8a0a0;border-radius:50% 50% 40% 40%;}
+.ear-l{left:2px;background:#c87050;border-radius:50% 50% 40% 40%;transform:translateZ(18px) rotateZ(-12deg);}
+.ear-r{right:2px;background:#c87050;border-radius:50% 50% 40% 40%;transform:translateZ(18px) rotateZ(12deg);}
+.leg{width:16px;height:42px;position:absolute;}
+.lb{width:16px;height:42px;position:relative;transform-style:preserve-3d;}
+.lf{position:absolute;width:16px;height:42px;border-radius:0 0 4px 4px;}
+.lfront{background:#b87040;transform:translateZ(8px);}
+.lback{background:#906030;transform:translateZ(-8px) rotateY(180deg);}
+.lleft{background:#a06030;width:16px;height:42px;transform:rotateY(-90deg) translateZ(0);}
+.lright{background:#a06030;width:16px;height:42px;transform:rotateY(90deg) translateZ(0);}
+.paw{width:20px;height:10px;background:#a06030;border-radius:0 0 8px 8px;position:absolute;bottom:-8px;left:-2px;transform:translateZ(9px);}
+.tail-w{position:absolute;right:-8px;top:68px;animation:tw 1.2s ease-in-out infinite alternate;}
+@keyframes tw{from{transform:rotateZ(-20deg)}to{transform:rotateZ(20deg)}}
+.tail-s{width:10px;border-radius:5px;background:#b07040;}
+.spot{position:absolute;border-radius:50%;background:rgba(80,40,10,.35);transform:translateZ(21px);}
+.gnd-s{width:110px;height:18px;background:rgba(0,0,0,.3);border-radius:50%;position:absolute;bottom:-12px;left:5px;filter:blur(4px);}
+.map-wrap{padding:.58rem .85rem;border-top:1px solid var(--border);background:#040d04;}
+.map-title{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.45rem;display:flex;justify-content:space-between;}
+.map-title span{color:var(--green);font-family:monospace;}
+.matrix-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:.5rem;}
+.cell{width:100%;aspect-ratio:1;border-radius:3px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.5rem;color:var(--muted);transition:all .3s;}
+.cell.animal{background:rgba(34,197,94,.25);border-color:var(--green);font-size:.7rem;font-weight:800;}
+.cell.visited{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.15);}
+.cell.tree{background:rgba(132,204,22,.15);border-color:var(--lime);font-size:.65rem;}
+.cell.water{background:rgba(20,184,166,.15);border-color:var(--teal);font-size:.65rem;}
+.move-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:80px;margin:0 auto;}
+.mv{background:var(--card2);border:1px solid var(--border);border-radius:7px;height:28px;cursor:pointer;color:var(--text);font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.mv:hover,.mv.vr-focus{background:rgba(34,197,94,.15);border-color:var(--green);}
+.mv.center{grid-column:2;background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3);}
+.plist{padding:.5rem .85rem;border-top:1px solid var(--border);}
+.ptitle{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.35rem;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.pchip{display:flex;align-items:center;gap:4px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);font-size:.62rem;color:var(--muted);background:var(--card);transition:all .3s;}
+.pchip.on{color:#86efac;border-color:var(--green);background:rgba(34,197,94,.09);}
+.pdot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background .3s;}
+.pchip.on .pdot{background:var(--green);}
+.sstrip{display:flex;justify-content:space-between;padding:.42rem .85rem;border-top:1px solid var(--border);font-size:.76rem;}
+.sstrip span{color:var(--muted);}.sstrip strong{color:var(--text);}
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:.78rem;font-weight:800;padding:.35rem 1.1rem;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:100;}
+.toast.show{opacity:1;}
+#vr-info,#start-screen{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:200;align-items:center;justify-content:center;}
+#vr-info .panel,#start-screen .panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.2rem 1.2rem;max-width:560px;width:min(92vw,560px);}
+#vr-info h2,#start-screen h2{font-size:1.3rem;color:var(--green);margin-bottom:.5rem;}
+#vr-info p,#start-screen p{font-size:.9rem;color:var(--muted);line-height:1.55;}
+.vic{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.vic-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;text-align:center;}
+.vic-card h3{font-size:.78rem;color:var(--green);margin-bottom:.3rem;}
+.vic-card p{font-size:.72rem;color:var(--muted);line-height:1.5;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1rem;}
+.form-row{display:flex;flex-direction:column;gap:6px;}
+.form-row.full{grid-column:1/-1;}
+.form-row label{font-size:.82rem;color:#bbf7d0;}
+.inp{background:var(--card2);border:2px solid var(--border);border-radius:12px;color:var(--text);padding:.9rem 1rem;font-size:1rem;}
+.inp:focus{outline:none;border-color:var(--green);}
+.msg{margin-top:.85rem;padding:.8rem 1rem;border-radius:12px;font-size:.85rem;line-height:1.45;display:none;}
+.msg.show{display:block;}
+.msg.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#bbf7d0;}
+.msg.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca;}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem;}
+.meta{margin-top:.8rem;font-size:.78rem;color:var(--muted);}
+.small-btn{min-height:44px;padding:0 1rem;font-size:.85rem;}
+.locked{opacity:.45;pointer-events:none;filter:grayscale(.15);}
+@media(max-width:720px){.layout{grid-template-columns:1fr;grid-template-rows:1fr 300px;}.rcol{border-left:none;border-top:1px solid var(--border);}.form-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-title">Java — Clase Animal <span>JOptionPane · Herencia · Matrices · Condicionales · Función de valor</span></div>
+  <div class="hdr-r">
+    <span class="badge">META QUEST 3</span>
+    <button id="xr-btn" onclick="enterVR()">Entrar en VR</button>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<div id="start-screen" style="display:flex">
+  <div class="panel">
+    <h2>Registro del estudiante</h2>
+    <p>Ingresa tu nombre, apellido y código de estudiante. El código se valida como número entero. Este parcial permite un solo intento por estudiante y guarda el resultado en Firebase.</p>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="studentCode">Código de estudiante</label>
+        <input id="studentCode" class="inp" inputmode="numeric" placeholder="Ej. 202600123"/>
+      </div>
+      <div class="form-row">
+        <label for="studentName">Nombre</label>
+        <input id="studentName" class="inp" placeholder="Nombre"/>
+      </div>
+      <div class="form-row full">
+        <label for="studentLast">Apellido</label>
+        <input id="studentLast" class="inp" placeholder="Apellido"/>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="nbtn pri" id="btnStartExam" onclick="startExam()">Ingresar al parcial</button>
+      <button class="nbtn small-btn" onclick="downloadFirebaseCSV()">Descargar CSV</button>
+    </div>
+    <div class="meta">Base usada: Firebase Realtime Database · examen: <b>animal_java_quest3</b></div>
+    <div id="startMsg" class="msg"></div>
+  </div>
+</div>
+
+<div id="vr-info">
+  <div class="panel">
+    <h2>Modo VR — Animal Java</h2>
+    <p>Controla el examen y mueve el animal por el bosque con los mandos.</p>
+    <div class="vic">
+      <div class="vic-card"><h3>Joystick izq. ↕</h3><p>Navegar opciones</p></div>
+      <div class="vic-card"><h3>Trigger der.</h3><p>Seleccionar opción</p></div>
+      <div class="vic-card"><h3>Joystick der.</h3><p>Mover animal en bosque</p></div>
+      <div class="vic-card"><h3>A / B</h3><p>Siguiente / Anterior</p></div>
+    </div>
+    <button class="nbtn pri" style="margin-top:8px" onclick="document.getElementById('vr-info').style.display='none'">Continuar</button>
+  </div>
+</div>
+
+<div class="layout locked" id="examLayout">
+  <div class="ecol">
+    <div class="prog-row"><span id="plbl">Pregunta 1 de 15</span><span id="ppct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
+    <div id="studentBadge" class="meta" style="margin-bottom:.8rem"></div>
+    <div id="qview"></div>
+    <div id="fview" style="display:none"></div>
+    <div class="hints">
+      <div class="hc"><span class="hk">↕ JoyL</span>opciones</div>
+      <div class="hc"><span class="hk">Trigger</span>seleccionar</div>
+      <div class="hc"><span class="hk">JoyR</span>mover animal</div>
+      <div class="hc"><span class="hk">A/B</span>sig/ant</div>
+    </div>
+  </div>
+  <div class="rcol">
+    <div class="scene-wrap">
+      <div class="forest-bg" id="fbg"></div>
+      <div class="hud"><div class="hud-lb">ANIMAL-JAVA // POO</div><div class="hud-sc" id="hudsc">0/15</div></div>
+      <div class="stage">
+        <div class="animal-root">
+          <div class="ap hidden" id="ap-body">
+            <div class="body-box"><div class="face bf"></div><div class="face bb"></div><div class="face bl"></div><div class="face br"></div><div class="face bt"></div><div class="face bbo"></div></div>
+            <div class="gnd-s"></div>
+          </div>
+          <div class="ap hidden" id="ap-head">
+            <div class="head-box"><div class="face hf"></div><div class="face hbk"></div><div class="face hl"></div><div class="face hr"></div><div class="face ht"></div><div class="face hbo"></div></div>
+          </div>
+          <div class="ap hidden" id="ap-ears">
+            <div style="position:absolute;left:33px;top:14px;">
+              <div class="ear ear-l"><div class="ear-in"></div></div>
+              <div class="ear ear-r" style="right:2px;"><div class="ear-in"></div></div>
+            </div>
+          </div>
+          <div class="ap hidden" id="ap-snout">
+            <div class="snout"><div class="face sf"></div><div class="face sl"></div><div class="face sr"></div><div class="face st"></div><div class="nose-d"></div></div>
+          </div>
+          <div class="ap hidden" id="ap-eyes">
+            <div style="position:absolute;left:33px;top:14px;">
+              <div class="eye eye-l"><div class="pupil"></div></div>
+              <div class="eye eye-r"><div class="pupil"></div></div>
+            </div>
+          </div>
+          <div class="ap hidden" id="ap-legs">
+            <div class="leg" style="left:20px;top:108px;"><div class="lb"><div class="lf lfront"></div><div class="lf lback"></div><div class="lf lleft"></div><div class="lf lright"></div><div class="paw"></div></div></div>
+            <div class="leg" style="left:50px;top:108px;"><div class="lb"><div class="lf lfront"></div><div class="lf lback"></div><div class="lf lleft"></div><div class="lf lright"></div><div class="paw"></div></div></div>
+            <div class="leg" style="left:8px;top:108px;"><div class="lb"><div class="lf lfront"></div><div class="lf lback"></div><div class="lf lleft"></div><div class="lf lright"></div><div class="paw"></div></div></div>
+            <div class="leg" style="left:62px;top:108px;"><div class="lb"><div class="lf lfront"></div><div class="lf lback"></div><div class="lf lleft"></div><div class="lf lright"></div><div class="paw"></div></div></div>
+          </div>
+          <div class="ap hidden" id="ap-tail">
+            <div class="tail-w"><div class="tail-s" style="height:30px;position:absolute;right:0;top:0;transform:rotateZ(-15deg);"></div></div>
+          </div>
+          <div class="ap hidden" id="ap-spots">
+            <div class="spot" style="left:32px;top:72px;width:18px;height:14px;"></div>
+            <div class="spot" style="left:58px;top:82px;width:12px;height:10px;"></div>
+            <div class="spot" style="left:44px;top:95px;width:16px;height:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="map-wrap">
+      <div class="map-title">Bosque <span id="pos-lbl">pos:[0,0]</span></div>
+      <div class="matrix-grid" id="matrix"></div>
+      <div class="move-btns">
+        <div></div><div class="mv" onclick="moveAnimal(-1,0)">↑</div><div></div>
+        <div class="mv" onclick="moveAnimal(0,-1)">←</div>
+        <div class="mv center">♦</div>
+        <div class="mv" onclick="moveAnimal(0,1)">→</div>
+        <div></div><div class="mv" onclick="moveAnimal(1,0)">↓</div></div>
+      </div>
+    <div class="plist">
+      <div class="ptitle">Animal en construcción</div>
+      <div class="pgrid" id="pchips"></div>
+    </div>
+    <div class="sstrip"><span>Correctas:</span><strong id="scorenum">0 / 15</strong></div>
+  </div>
+</div>
+
+<script>
+const EXAM_ID = "animal_java_quest3";
+const EXAM_LABEL = "Java Animal";
+const FIREBASE_BASE = "https://parcial-9f9b4-default-rtdb.europe-west1.firebasedatabase.app";
+let student = null;
+let attemptLocked = false;
+let examStarted = false;
+
+/* Forest background */
+(function(){
+  const s=document.getElementById('fbg');
+  const items=['🌿','·','·','·'];
+  for(let i=0;i<40;i++){
+    const d=document.createElement('div');
+    const sz=Math.random()*14+8;
+    d.style.cssText='position:absolute;font-size:'+sz+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;opacity:'+(Math.random()*.3+.1);
+    d.textContent=items[Math.floor(Math.random()*items.length)];
+    s.appendChild(d);
+  }
+})();
+
+/* Matrix */
+const ROWS=4,COLS=8;
+let animalPos=[0,0];
+const trees=[[0,2],[1,5],[2,3],[3,6],[0,7]];
+const waters=[[1,1],[2,7],[3,4]];
+const visited=new Set();
+
+function initMatrix(){
+  const g=document.getElementById('matrix');g.innerHTML='';
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const el=document.createElement('div');el.className='cell';el.id='mc-'+r+'-'+c;
+    const isT=trees.some(t=>t[0]===r&&t[1]===c);
+    const isW=waters.some(w=>w[0]===r&&w[1]===c);
+    if(isT){el.classList.add('tree');el.textContent='🌳';}
+    else if(isW){el.classList.add('water');el.textContent='💧';}
+    g.appendChild(el);
+  }
+  renderAnimal();
+}
+function renderAnimal(){
+  document.querySelectorAll('.cell').forEach(c=>{c.classList.remove('animal');if(!c.classList.contains('tree')&&!c.classList.contains('water'))c.textContent='';});
+  visited.forEach(k=>{const[r,c]=k.split(',').map(Number);const el=document.getElementById('mc-'+r+'-'+c);if(el&&!el.classList.contains('tree')&&!el.classList.contains('water'))el.classList.add('visited');});
+  const el=document.getElementById('mc-'+animalPos[0]+'-'+animalPos[1]);
+  if(el){el.classList.add('animal');el.textContent='🐕';}
+  document.getElementById('pos-lbl').textContent='pos:['+animalPos[0]+','+animalPos[1]+']';
+}
+function moveAnimal(dr,dc){
+  if(!examStarted) return;
+  const nr=animalPos[0]+dr,nc=animalPos[1]+dc;
+  if(nr<0||nr>=ROWS||nc<0||nc>=COLS)return;
+  if(trees.some(t=>t[0]===nr&&t[1]===nc)){showToast('¡Árbol! El animal no puede pasar');return;}
+  if(waters.some(w=>w[0]===nr&&w[1]===nc)){showToast('¡Agua! El animal esquiva la zona');return;}
+  visited.add(animalPos[0]+','+animalPos[1]);
+  animalPos=[nr,nc];renderAnimal();
+}
+
+/* Questions */
+const Qs=[
+  {tag:"JOptionPane",tc:"tj", text:"¿Cómo se pide el nombre de un Animal al usuario en Java?", code:'import javax.swing.JOptionPane;\\nclass Animal {\\n    String nombre;\\n    void pedirNombre() {\\n        // ¿cuál es correcto?\\n    }\\n}', opts:['nombre = System.in.read();','nombre = JOptionPane.showInputDialog("¿Cómo se llama el animal?");','nombre = JOptionPane.showMessageDialog("Nombre:");','nombre = new Scanner().nextLine();'], ok:1, expl:'showInputDialog retorna el String ingresado por el usuario.'},
+  {tag:"JOptionPane",tc:"tj", text:"¿Cómo se muestra la información del Animal con un mensaje amigable?", code:'class Animal {\\n String nombre; String especie; int edad;\\n public String toString() {\\n return nombre+" ("+especie+") - "+edad+" años";\\n }\\n}', opts:['System.out.println(a.toString());','JOptionPane.showMessageDialog(null, a.toString(), "Ficha Animal", JOptionPane.INFORMATION_MESSAGE);','JOptionPane.showInputDialog(a.toString());','JOptionPane.print(a);'], ok:1, expl:'showMessageDialog con INFORMATION_MESSAGE muestra la ficha del animal.'},
+  {tag:"JOptionPane",tc:"tj", text:"¿Cómo se convierte la edad ingresada como texto para el Animal?", code:'String entrada = JOptionPane.showInputDialog("Edad del animal (años):");\\n// Convertir a entero', opts:['int edad = entrada;','int edad = Double.parseDouble(entrada);','int edad = Integer.parseInt(entrada);','int edad = (int) entrada;'], ok:2, expl:'Integer.parseInt() convierte String a int.'},
+  {tag:"Herencia",tc:"th2", text:"¿Cómo declara Perro que hereda de Animal en Java?", code:'class Animal {\\n String nombre; int edad;\\n void comer() { System.out.println(nombre+" come"); }\\n}', opts:['class Perro implements Animal { String raza; }','class Perro extends Animal { String raza; }','class Perro : Animal { String raza; }','class Perro(Animal) { String raza; }'], ok:1, expl:'extends es la palabra clave de herencia en Java.'},
+  {tag:"Herencia",tc:"th2", text:"¿Cómo llama Perro al constructor de Animal?", code:'class Animal {\\n String nombre; int edad;\\n Animal(String n, int e) { nombre=n; edad=e; }\\n}\\nclass Perro extends Animal {\\n String raza;\\n Perro(String n, int e, String r) {\\n   /* ¿primera línea? */\\n   raza = r;\\n }\\n}', opts:['Animal(n, e);','parent(n, e);','super(n, e);','this(n, e);'], ok:2, expl:'super(args) llama al constructor padre y debe ir primero.'},
+  {tag:"Herencia",tc:"th2", text:"Perro sobreescribe el método hacerSonido() de Animal. ¿Cuál es correcto?", code:'class Animal {\\n void hacerSonido() { System.out.println("..."); }\\n}\\nclass Perro extends Animal {\\n // sobreescribir\\n}', opts:['override void hacerSonido() { System.out.println("¡Guau!"); }','@Override void hacerSonido() { System.out.println("¡Guau!"); }','redefine void hacerSonido() { System.out.println("¡Guau!"); }','void hacerSonido() override { System.out.println("¡Guau!"); }'], ok:1, expl:'@Override indica que el método del hijo sobreescribe al del padre.'},
+  {tag:"Get/Set",tc:"to", text:"¿Cuál bloque define correctamente get y set para el atributo peso del Animal?", code:'class Animal {\\n  private double peso;\\n  // completar\\n}', opts:['double getPeso(){return peso;} void setPeso(double p){peso=p;}', 'public double getPeso(){ return peso; } public void setPeso(double peso){ this.peso = peso; }', 'getPeso => peso; setPeso = peso;', 'public void getPeso(){ return peso; } public double setPeso(double p){ peso=p; }'], ok:1, expl:'El getter retorna el valor y el setter recibe el nuevo valor con tipos correctos.'},
+  {tag:"Condicionales",tc:"tc", text:"¿Cuál condicional Java verifica si el animal puede vacunarse?", code:'class Animal {\\n int edad; boolean vacunado;\\n void verificarVacuna() {\\n   // edad >= 2 meses y NO está vacunado\\n }\\n}', opts:['if edad >= 2 and !vacunado: vacunar();','if(edad >= 2 && !vacunado) { vacunar(); }','if(edad >= 2 & vacunado == false): vacunar();','when(edad >= 2 && !vacunado) { vacunar(); }'], ok:1, expl:'Java usa if() con && y !.'},
+  {tag:"Condicionales",tc:"tc", text:"¿Qué imprime este switch sobre el tipo de animal?", code:'String tipo = "Perro";\\nswitch(tipo) {\\n case "Gato": System.out.println("Felino"); break;\\n case "Perro": System.out.println("Canino"); break;\\n case "Loro": System.out.println("Ave"); break;\\n default: System.out.println("Otro");\\n}', opts:['Felino','Canino','Ave','Otro'], ok:1, expl:'Como tipo vale "Perro", imprime "Canino".'},
+  {tag:"Condicionales",tc:"tc", text:"¿Cuál operador ternario Java clasifica el tamaño del animal?", code:'double peso = 8.5;\\nString tamano = ___;\\n// Si peso > 10: "Grande", sino: "Pequeño"', opts:['peso > 10 ? "Grande" : "Pequeño"','if(peso > 10) "Grande" else "Pequeño"','(peso > 10) -> "Grande" | "Pequeño"','peso > 10 then "Grande" else "Pequeño"'], ok:0, expl:'El ternario correcto es condición ? valorVerdadero : valorFalso.'},
+  {tag:"Matrices",tc:"tm", text:"Animal registra su peso 12 meses × 2 años. ¿Cómo se declara la matriz en Java?", opts:['double pesos[12][2] = new double;','double[][] pesos = new double[2][12];','double[2,12] pesos = new double[][];','array pesos = new array(2,12);'], ok:1, expl:'Java usa double[][] pesos = new double[2][12].'},
+  {tag:"Matrices",tc:"tm", text:"¿Cómo recorre el veterinario todos los pesos del animal?", code:'double[][] pesos = new double[2][12];\\nfor(int i=0; ___; i++) {\\n  for(int j=0; ___; j++) {\\n    System.out.println(pesos[i][j]);\\n  }\\n}', opts:['i < pesos.size(); j < pesos[i].size()','i < pesos.length; j < pesos[i].length','i <= 2; j <= 12','i < 2; j < 12'], ok:1, expl:'La forma flexible es usar .length.'},
+  {tag:"Matrices",tc:"tm", text:"¿Cómo se suma el peso total del animal en 2 años con la matriz?", code:'double[][] pesos = new double[2][12];\\ndouble total = 0;\\nfor(int i=0; i<2; i++)\\n for(int j=0; j<12; j++)\\n   _________;', opts:['total = pesos[i][j]','total += pesos[i][j]','total = total + pesos[i][j] + total','total == pesos[i][j]'], ok:1, expl:'total += pesos[i][j] acumula cada valor.'},
+  {tag:"JOptionPane",tc:"tj", text:"¿Cómo se pide confirmación para eliminar el registro del Animal?", code:'int resp = JOptionPane.showConfirmDialog(null,"¿Eliminar registro?","Confirmar", JOptionPane.YES_NO_OPTION);\\n// ¿Cómo verificar que dijo SÍ?', opts:['if(resp == true)','if(resp == JOptionPane.YES_OPTION)','if(resp.equals("YES"))','if(resp == "SI")'], ok:1, expl:'YES_OPTION representa la respuesta Sí.'},
+  {tag:"Función de valor",tc:"to", text:"Si obj1 se mueve a la derecha y obj2 hereda comportamiento opuesto desde obj1 mediante una función de valor, ¿qué debe ocurrir?", code:'class Objeto1 {\\n int x;\\n int moverDerecha(){ return x + 1; }\\n}\\nclass Objeto2 extends Objeto1 {\\n int moverEnContraposicion(){ return x - 1; }\\n}', opts:['obj2 también se mueve a la derecha','obj2 queda quieto','obj2 se mueve a la izquierda en contraposición','obj2 salta dos posiciones a la derecha'], ok:2, expl:'La contraposición del movimiento a la derecha es desplazarse a la izquierda, por ejemplo x - 1.'}
+];
+const PARTS=[
+  {id:'ap-body',label:'Cuerpo',qIdx:0},
+  {id:'ap-head',label:'Cabeza',qIdx:2},
+  {id:'ap-ears',label:'Orejas',qIdx:3},
+  {id:'ap-snout',label:'Hocico',qIdx:5},
+  {id:'ap-eyes',label:'Ojos',qIdx:6},
+  {id:'ap-legs',label:'Patas',qIdx:9},
+  {id:'ap-tail',label:'Cola',qIdx:11},
+  {id:'ap-spots',label:'Manchas',qIdx:14}
+];
+const N=Qs.length;
+let cur=0,answers=new Array(N).fill(null),focusIdx=0,finalized=false;
+
+const pg=document.getElementById('pchips');
+PARTS.forEach(p=>{const d=document.createElement('div');d.className='pchip';d.id='chip-'+p.id;d.innerHTML='<div class="pdot"></div><span>'+p.label+'</span>';pg.appendChild(d);});
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function showStartMsg(msg,type='ok'){const el=document.getElementById('startMsg');el.className='msg show '+type;el.textContent=msg;}
+function unlockPart(id,label){const el=document.getElementById(id);if(el){el.classList.remove('hidden');el.classList.add('visible');}const chip=document.getElementById('chip-'+id);if(chip)chip.classList.add('on');showToast('+ '+label+' ensamblada');}
+function updateScore(){const c=answers.filter((a,i)=>a!==null&&a===Qs[i].ok).length;document.getElementById('scorenum').textContent=c+' / '+N;document.getElementById('hudsc').textContent=c+'/'+N;return c;}
+function calculateGrade(correct){return Math.round(((correct/N)*5)*100)/100;}
+function getIncorrect(correct){return N-correct;}
+function answerLetter(idx){return idx===null||idx===undefined?'':String.fromCharCode(65+idx);}
+function safeKey(code){return String(code).replace(/[^\d]/g,'');}
+function currentTimestamp(){return new Date().toISOString();}
+async function firebaseGet(path){const r=await fetch(FIREBASE_BASE+path+'.json'); if(!r.ok) throw new Error('No fue posible consultar Firebase'); return await r.json();}
+async function firebasePut(path,data){const r=await fetch(FIREBASE_BASE+path+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); if(!r.ok) throw new Error('No fue posible escribir en Firebase'); return await r.json();}
+async function firebasePatch(path,data){const r=await fetch(FIREBASE_BASE+path+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); if(!r.ok) throw new Error('No fue posible actualizar Firebase'); return await r.json();}
+
+function buildAttemptPayload(status='started'){
+  const correct = updateScore();
+  const incorrect = getIncorrect(correct);
+  return {
+    examId: EXAM_ID,
+    examLabel: EXAM_LABEL,
+    studentCode: student.code,
+    studentName: student.name,
+    studentLastName: student.lastName,
+    studentFullName: student.fullName,
+    status,
+    startedAt: student.startedAt,
+    updatedAt: currentTimestamp(),
+    completedAt: status==='completed' ? currentTimestamp() : null,
+    totalQuestions: N,
+    correctAnswers: correct,
+    incorrectAnswers: incorrect,
+    gradeOver5: calculateGrade(correct),
+    responses: Qs.map((q,i)=>({
+      questionNumber:i+1,
+      topic:q.tag,
+      question:q.text,
+      selectedIndex:answers[i],
+      selectedLetter:answerLetter(answers[i]),
+      selectedOption:answers[i]!==null?q.opts[answers[i]]:'',
+      correctIndex:q.ok,
+      correctLetter:answerLetter(q.ok),
+      correctOption:q.opts[q.ok],
+      isCorrect:answers[i]===q.ok
+    }))
+  };
+}
+
+function setStudentBadge(){
+  document.getElementById('studentBadge').textContent = student ? `Estudiante: ${student.fullName} · Código: ${student.code}` : '';
+}
+
+function render(){
+  if(!examStarted) return;
+  const pct=Math.round((cur/N)*100);
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('ppct').textContent=pct+'%';
+  document.getElementById('plbl').textContent='Pregunta '+(cur+1)+' de '+N;
+  const q=Qs[cur],ans=answers[cur];
+  const code=q.code?'<pre>'+esc(q.code)+'</pre>':'';
+  const L=['A','B','C','D'];
+  const opts=q.opts.map((o,i)=>{let c='obtn';if(ans!==null){if(i===q.ok)c+=' correct';else if(i===ans)c+=' wrong';}return '<button class="'+c+'" id="opt'+i+'" onclick="pick('+i+')" '+(ans!==null||finalized?'disabled':'')+' tabindex="0"><span class="ol">'+L[i]+'</span>'+o+'</button>';}).join('');
+  document.getElementById('qview').innerHTML='<div class="qcard"><div class="qnum">Pregunta '+(cur+1)+'</div><span class="tag '+q.tc+'">'+q.tag+'</span><div class="qtxt">'+q.text+'</div>'+code+'<div class="opts">'+opts+'</div><div class="expl'+(ans!==null?' show':'')+'">'+(ans!==null?q.expl:'')+'</div></div><div class="nav"><button class="nbtn" id="btn-prev" onclick="go('+(cur-1)+')" '+(cur===0?'disabled':'')+'>← Anterior</button><span style="font-size:.7rem;color:var(--muted)">'+(cur+1)+'/'+N+'</span>'+(cur<N-1?'<button class="nbtn pri" id="btn-next" onclick="go('+(cur+1)+')">Siguiente →</button>':'<button class="nbtn pri" id="btn-next" onclick="showFinal()">Resultado →</button>')+'</div>';
+  focusIdx=0; setTimeout(()=>applyFocus(),50);
+}
+
+async function pick(i){
+  if(!examStarted || finalized || answers[cur]!==null)return;
+  answers[cur]=i;
+  render();
+  updateScore();
+  if(i===Qs[cur].ok){const p=PARTS.find(p=>p.qIdx===cur);if(p)unlockPart(p.id,p.label);moveAnimal(0,1);}
+  try{await firebasePatch('/attempts/'+EXAM_ID+'/'+safeKey(student.code), buildAttemptPayload('in_progress'));}catch(e){console.error(e);}
+}
+function go(n){if(!examStarted) return; if(n>=0&&n<N){cur=n;focusIdx=0;render();}}
+
+async function showFinal(){
+  finalized = true;
+  const c=updateScore(), pct=Math.round((c/N)*100), grade=calculateGrade(c);
+  let bc='fd',bt='Sigue practicando';
+  if(pct>=90){bc='fa';bt='¡Veterinario Java!';}else if(pct>=75){bc='fb';bt='¡Buen código!';}else if(pct>=60){bc='fc';bt='En progreso';}
+  if(c===N)PARTS.forEach(p=>unlockPart(p.id,p.label));
+  const rev=Qs.map((q,i)=>{const a=answers[i];let ic,cl,st;if(a===null){ic='–';cl='rsk';st='Sin responder';}else if(a===q.ok){ic='✓';cl='rok';st='Correcto';}else{ic='✗';cl='rno';st='Correcta: "'+q.opts[q.ok]+'"';}return '<div class="ri"><div class="ric '+cl+'">'+ic+'</div><div><b>P'+(i+1)+'.</b> '+q.text.substring(0,66)+'...<br><span style="color:var(--muted);font-size:.75rem">'+st+'</span></div></div>';}).join('');
+  document.getElementById('pbar').style.width='100%';
+  document.getElementById('ppct').textContent='100%';
+  document.getElementById('plbl').textContent='Completado';
+  document.getElementById('qview').style.display='none';
+  document.getElementById('fview').style.display='block';
+  document.getElementById('fview').innerHTML='<div class="qcard"><div class="fnum">'+grade.toFixed(2)+'</div><div class="fsub">'+c+' correctas · '+getIncorrect(c)+' incorrectas · Nota sobre 5</div><div style="text-align:center"><span class="fbadge '+bc+'">'+bt+' · '+pct+'%</span></div><div style="margin-top:.85rem">'+rev+'</div><div style="margin-top:.85rem;display:flex;gap:10px;flex-wrap:wrap"><button class="nbtn pri" onclick="downloadOwnCSV()">Descargar mi CSV</button><button class="nbtn" onclick="downloadFirebaseCSV()">Descargar base CSV</button></div></div>';
+  try{await firebasePut('/attempts/'+EXAM_ID+'/'+safeKey(student.code), buildAttemptPayload('completed'));showToast('Resultado guardado en Firebase');}catch(e){console.error(e);showToast('No se pudo guardar en Firebase');}
+}
+
+function applyFocus(){getFocusable().forEach(b=>b.classList.remove('vr-focus'));const b=getFocusable()[focusIdx];if(b){b.classList.add('vr-focus');b.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+function getFocusable(){return Array.from(document.querySelectorAll('#start-screen .inp, #start-screen .nbtn:not(:disabled), .obtn:not(:disabled), .nbtn:not(:disabled)')).filter(el=>getComputedStyle(el).display!=='none');}
+function moveFocus(d){const f=getFocusable();focusIdx=Math.max(0,Math.min(f.length-1,focusIdx+d));applyFocus();}
+
+async function startExam(){
+  if(attemptLocked) return;
+  const code = document.getElementById('studentCode').value.trim();
+  const name = document.getElementById('studentName').value.trim();
+  const lastName = document.getElementById('studentLast').value.trim();
+  if(!/^\d+$/.test(code)){showStartMsg('El código del estudiante debe ser un número entero, sin letras.', 'err'); return;}
+  if(!name || !lastName){showStartMsg('Debes ingresar nombre y apellido.', 'err'); return;}
+  try{
+    const existing = await firebaseGet('/attempts/'+EXAM_ID+'/'+safeKey(code));
+    if(existing){
+      attemptLocked = true;
+      const nota = existing.gradeOver5 ?? 'N/A';
+      showStartMsg('Este estudiante ya tiene un intento registrado para este parcial. Nota registrada: '+nota, 'err');
+      return;
+    }
+    student = {code, name, lastName, fullName:(name+' '+lastName).trim(), startedAt: currentTimestamp()};
+    await firebasePut('/attempts/'+EXAM_ID+'/'+safeKey(code), buildAttemptPayload('started'));
+    examStarted = true;
+    setStudentBadge();
+    document.getElementById('start-screen').style.display='none';
+    document.getElementById('examLayout').classList.remove('locked');
+    render();
+    showToast('Ingreso habilitado para '+student.fullName);
+  }catch(e){
+    console.error(e);
+    showStartMsg('No fue posible validar el intento en Firebase. Revisa conectividad o permisos de la base.', 'err');
+  }
+}
+
+function toCSVRows(records){
+  const headers=['examId','examLabel','studentCode','studentName','studentLastName','studentFullName','status','startedAt','completedAt','totalQuestions','correctAnswers','incorrectAnswers','gradeOver5'];
+  const qHeaders=[];
+  for(let i=1;i<=N;i++){
+    qHeaders.push(`P${i}_seleccion`,`P${i}_respuesta`,`P${i}_correcta`,`P${i}_estado`);
+  }
+  const allHeaders = headers.concat(qHeaders);
+  const lines=[allHeaders.join(',')];
+  records.forEach(rec=>{
+    const row = headers.map(h=>csvSafe(rec[h] ?? ''));
+    const qMap = rec.responses || [];
+    for(let i=0;i<N;i++){
+      const r = qMap[i] || {};
+      row.push(csvSafe(r.selectedLetter || ''), csvSafe(r.selectedOption || ''), csvSafe(r.correctOption || ''), csvSafe(r.isCorrect===true ? 'Correcta' : (r.isCorrect===false ? 'Incorrecta' : 'Sin responder')));
+    }
+    lines.push(row.join(','));
+  });
+  return lines.join('\n');
+}
+function csvSafe(v){const s=String(v ?? '').replace(/"/g,'""'); return `"${s}"`;}
+function downloadText(filename,text,type='text/csv;charset=utf-8;'){
+  const blob = new Blob([text],{type});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),500);
+}
+async function downloadFirebaseCSV(){
+  try{
+    const data = await firebaseGet('/attempts/'+EXAM_ID);
+    const records = data ? Object.values(data) : [];
+    if(!records.length){showToast('No hay datos para exportar'); return;}
+    downloadText(EXAM_ID+'_resultados.csv', toCSVRows(records));
+  }catch(e){console.error(e);showToast('No fue posible descargar el CSV');}
+}
+function downloadOwnCSV(){
+  if(!student) return;
+  const rec = buildAttemptPayload(finalized ? 'completed' : 'in_progress');
+  downloadText(EXAM_ID+'_'+student.code+'.csv', toCSVRows([rec]));
+}
+
+/* Keyboard and gamepad */
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('start-screen').style.display!=='none'){
+    if(e.key==='ArrowDown'){moveFocus(1);e.preventDefault();}
+    else if(e.key==='ArrowUp'){moveFocus(-1);e.preventDefault();}
+    else if(e.key==='Enter'){const el=getFocusable()[focusIdx];if(el){ if(el.classList.contains('inp')) el.focus(); else el.click();}e.preventDefault();}
+    return;
+  }
+  if(e.key==='ArrowDown'){moveFocus(1);e.preventDefault();}
+  else if(e.key==='ArrowUp'){moveFocus(-1);e.preventDefault();}
+  else if(e.key==='Enter'||e.key===' '){const b=getFocusable()[focusIdx];if(b && b.tagName==='BUTTON')b.click();e.preventDefault();}
+  else if(e.key==='w'){moveAnimal(-1,0);}
+  else if(e.key==='s'){moveAnimal(1,0);}
+  else if(e.key==='a'){moveAnimal(0,-1);}
+  else if(e.key==='d'){moveAnimal(0,1);}
+});
+
+let sCD=false,sCD2=false,gPr={btns:[]};
+(function gpLoop(){
+  const gps=navigator.getGamepads?navigator.getGamepads():[];
+  for(const gp of gps){
+    if(!gp)continue;
+    const aY=gp.axes[1]||0;
+    if(!sCD){
+      if(aY<-.5){moveFocus(-1);sCD=true;setTimeout(()=>sCD=false,280);}
+      else if(aY>.5){moveFocus(1);sCD=true;setTimeout(()=>sCD=false,280);}
+    }
+    const rX=gp.axes[2]||0,rY=gp.axes[3]||0;
+    if(!sCD2 && examStarted){
+      if(rY<-.5){moveAnimal(-1,0);sCD2=true;setTimeout(()=>sCD2=false,320);}
+      else if(rY>.5){moveAnimal(1,0);sCD2=true;setTimeout(()=>sCD2=false,320);}
+      else if(rX<-.5){moveAnimal(0,-1);sCD2=true;setTimeout(()=>sCD2=false,320);}
+      else if(rX>.5){moveAnimal(0,1);sCD2=true;setTimeout(()=>sCD2=false,320);}
+    }
+    const wp=i=>gp.buttons[i]&&gp.buttons[i].pressed&&!(gPr.btns[i]&&gPr.btns[i].pressed);
+    if(wp(0)||wp(4)){const b=getFocusable()[focusIdx]; if(b){ if(b.tagName==='BUTTON') b.click(); else b.focus(); }}
+    if(examStarted && wp(5))go(cur-1);
+    if(examStarted && wp(2))go(cur+1);
+    gPr.btns=Array.from(gp.buttons).map(b=>({pressed:b.pressed}));
+  }
+  requestAnimationFrame(gpLoop);
+})();
+
+/* WebXR */
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)document.getElementById('xr-btn').style.display='block';}).catch(()=>{});
+async function enterVR(){
+  if(!navigator.xr){alert('WebXR no disponible. Abre en el navegador del Meta Quest 3.');return;}
+  document.getElementById('vr-info').style.display='flex';
+  await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']}).catch(()=>{document.getElementById('vr-info').style.display='none';});
+}
+
+/* Init */
+initMatrix();
+setTimeout(()=>{focusIdx=0;applyFocus();},150);
+</script>
+</body>
+</html>
